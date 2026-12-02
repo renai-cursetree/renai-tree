@@ -1,0 +1,113 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url, editUrl } from '../../site';
+import { trees } from '../../trees';
+
+export async function getStaticPaths() {
+  const courses = await getCollection('courses');
+  return courses.map((c) => ({ params: { id: c.id }, props: { course: c } }));
+}
+const { course } = Astro.props;
+const d = course.data;
+const { Content } = await render(course);
+const treeSlug = trees.find((t) => d.tree.some((p) => p.kei === t.kei))?.slug;
+const blank = '';
+---
+<Base title={d.title}>
+  <div class="syl">
+    <div class="topbar"></div>
+
+    <div class="row"><span class="lb">(科目ナンバリング)</span><span class="v pad">{d.numbering ?? blank}</span></div>
+
+    <div class="row split">
+      <div class="cell grow">
+        <div class="pair">
+          <span class="lb w">(科目名)</span>
+          <span class="v"><strong>{d.title}</strong>{d.classes && <><br />{d.classes}</>}</span>
+        </div>
+        <div class="pair">
+          <span class="lb w">(英 訳)</span>
+          <span class="v">{d.title_en ?? blank}</span>
+        </div>
+      </div>
+      <div class="cell staff">
+        <div class="grid3 lb"><span>(所属部局)</span><span>(職 名)</span><span>(氏 名)</span></div>
+        <div class="grid3 v">
+          <span>{d.instructor?.dept}</span><span>{d.instructor?.rank}</span><span>{d.instructor?.name}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row"><span class="lb">(使用言語)</span><span class="v">{d.language ?? blank}</span></div>
+
+    <div class="row">
+      <span class="lb">(単位数)</span><span class="v pad">{d.credits ?? blank}</span>
+      <span class="lb">(授業形態)</span><span class="v"><strong>{d.format ?? blank}</strong></span>
+    </div>
+
+    <div class="row">
+      <span class="lb">(開講年度・開講期)</span><span class="v">{d.term ?? blank}</span>
+      <span class="lb">(配当学年)</span><span class="v narrow">{d.year ?? blank}</span>
+      <span class="lb">(対象学生)</span><span class="v">{d.target ?? blank}</span>
+    </div>
+
+    <div class="row"><span class="lb">(曜時限)</span><span class="v pad">{d.slot ?? blank}</span></div>
+
+    <div class="body"><Content /></div>
+
+    <div class="row block"><span class="lb">(主要授業科目)</span><span class="v">{d.main_faculty ?? blank}</span></div>
+  </div>
+
+  <p class="links no-print">
+    {treeSlug && <a href={url(`tree/${treeSlug}/`)}>← コースツリーに戻る</a>}
+    <a href={editUrl(course.filePath ?? `courses/${course.id}.md`)}>このシラバスを編集する（GitHub）</a>
+  </p>
+</Base>
+
+<style>
+  .syl {
+    --line: #9da0b4;
+    border: 2px solid var(--line);
+    font-size: 13.5px;
+    line-height: 1.55;
+    max-width: 560px;
+    margin: 0 auto;
+    background: #fff;
+  }
+  .topbar { height: 10px; background: var(--line); border-top: 1px solid #535560; border-bottom: 1px solid #dfe3ff; }
+  .row {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px;
+    padding: 6px 8px; border-top: 2px solid var(--line); min-height: 27px;
+  }
+  .row:first-of-type { border-top: 0; }
+  .row.block { display: block; }
+  .row.block .lb, .row.block .v { display: block; }
+  .split { padding: 0; align-items: stretch; flex-wrap: nowrap; gap: 0; }
+  .split .cell { padding: 6px 8px; }
+  .grow { flex: 1 1 auto; border-right: 2px solid var(--line); }
+  .staff { flex: 0 0 52%; }
+  .pair { display: flex; gap: 10px; align-items: baseline; }
+  .lb { color: #555; font-size: 12px; white-space: nowrap; }
+  .lb.w { min-width: 4.4em; }
+  .v.pad { padding-left: 1.2em; margin-right: 2.5em; }
+  .v.narrow { max-width: 5em; }
+  .grid3 { display: grid; grid-template-columns: 1.6fr 1fr 1.4fr; gap: 4px; }
+  .grid3.v { margin-top: 2px; }
+
+  .body :global(h2) {
+    font-size: 12px; font-weight: 400; color: #555;
+    margin: 0; padding: 6px 8px 0; border-top: 2px solid var(--line);
+  }
+  .body :global(h2::before) { content: '('; }
+  .body :global(h2::after) { content: ')'; }
+  .body :global(h2 + *) { margin-top: 0; }
+  .body :global(p), .body :global(ol), .body :global(ul) { margin: 0; padding: 0 8px 6px; }
+  .body :global(ol), .body :global(ul) { padding-left: 2.4em; }
+  .body :global(h2 + h2) { padding-bottom: 6px; }
+  .body + .row { border-top: 2px solid var(--line); }
+
+  .links { display: flex; justify-content: space-between; max-width: 560px; margin: 12px auto; font-size: 13px; }
+  .links a { color: #0068b7; }
+  @media print { .syl { max-width: none; } }
+</style>

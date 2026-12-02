@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { trees } from '../trees';
+import { url, REPO } from '../site';
+
+const courses = (await getCollection('courses')).sort((a, b) =>
+  (a.data.numbering ?? 'ZZZ' + a.id).localeCompare(b.data.numbering ?? 'ZZZ' + b.id),
+);
+---
+<Base title="トップ">
+  <h1>理学部恋愛系コースツリー</h1>
+  <p class="lead">理学部コースツリーの体裁を借りた、架空の「恋愛科学系」カリキュラムです。</p>
+
+  <h2>コースツリー</h2>
+  <ul>
+    {trees.map((t) => <li><a href={url(`tree/${t.slug}/`)}>{t.kei}</a></li>)}
+  </ul>
+
+  <h2>シラバス一覧</h2>
+  <ul class="list">
+    {courses.map((c) => (
+      <li>
+        <a href={url(`syllabus/${c.id}/`)}>{c.data.title}</a>
+        {!c.body?.trim() || c.body.includes('準備中') ? <span class="todo">準備中</span> : null}
+      </li>
+    ))}
+  </ul>
+
+  <h2>編集に参加する</h2>
+  <p>
+    科目やシラバスは GitHub の <a href={`https://github.com/${REPO}`}>{REPO}</a> で管理しています。
+    各シラバスのページ下の「このシラバスを編集する」から、そのまま修正を提案できます。
+  </p>
+</Base>
+
+<style>
+  h1 { font-size: 22px; }
+  h2 { font-size: 16px; border-left: 4px solid #00a0e8; padding-left: 8px; margin-top: 28px; }
+  .lead { color: #555; }
+  .list { columns: 2; font-size: 14px; }
+  .list li { break-inside: avoid; margin-bottom: 4px; }
+  .todo { font-size: 11px; color: #999; margin-left: 6px; }
+  a { color: #0068b7; }
+</style>

@@ -1,0 +1,35 @@
+name: 新しい科目の提案
+description: コースツリーに架空の科目を追加したいとき
+title: "[科目提案] "
+labels: [new-course]
+body:
+  - type: input
+    id: title
+    attributes:
+      label: 科目名
+      placeholder: 例）告白タイミング最適化論
+    validations:
+      required: true
+  - type: input
+    id: original
+    attributes:
+      label: 元ネタの科目（あれば）
+      placeholder: 例）最適化理論
+  - type: dropdown
+    id: year
+    attributes:
+      label: 置きたい回生
+      options: [１回生（出会い）, ２回生（片想い）, ３回生（交際）, ４回生（応用）]
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: 授業の概要（ひとこと）
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: 確認
+      options:
+        - label: 実在の人物（教員・学生）を特定できる名前やネタを含まない
+          required: true

@@ -1,0 +1,52 @@
+---
+import { DISCLAIMER, url } from '../site';
+interface Props { title: string; wide?: boolean }
+const { title, wide = false } = Astro.props;
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}｜理学部恋愛系コースツリー（非公式パロディ）</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class={wide ? 'wide' : ''}>
+    <nav class="nav">
+      <a href={url('')}>理学部恋愛系コースツリー</a>
+      <span class="tag">非公式パロディ</span>
+    </nav>
+    <main><slot /></main>
+    <footer class="disclaimer">{DISCLAIMER}</footer>
+  </body>
+</html>
+
+<style is:global>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+    color: #222;
+    background: #fff;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  body.wide main { max-width: 1400px; }
+  .nav {
+    display: flex; gap: 10px; align-items: center;
+    padding: 8px 16px; font-size: 13px; border-bottom: 1px solid #e5e5e5;
+  }
+  .nav a { color: #222; text-decoration: none; font-weight: 700; }
+  .tag { font-size: 11px; color: #fff; background: #615ca3; padding: 1px 6px; border-radius: 3px; }
+  .disclaimer {
+    max-width: 760px; margin: 24px auto 32px; padding: 0 16px;
+    font-size: 11px; color: #777; line-height: 1.6;
+  }
+  @media print {
+    .nav, .no-print { display: none !important; }
+    main { padding: 0; max-width: none; }
+    .disclaimer { margin: 4mm 0 0; padding: 0; font-size: 7pt; max-width: none; }
+  }
+</style>
